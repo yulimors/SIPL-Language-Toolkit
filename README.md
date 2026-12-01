@@ -3,23 +3,21 @@
 <!-- CI_BADGE -->
 [![CI](https://github.com/OWNER/REPO/actions/workflows/ci.yml/badge.svg)](https://github.com/OWNER/REPO/actions/workflows/ci.yml)
 
-Навчальний інструментарій для SIPL з курсу «Теорія програмування». Реалізація на C++17, без IDE-плагінів, серверів, сторонніх графічних фреймворків. Основний код — бібліотека `sipl_core` і консольний застосунок `sipl`. Python використовується **тільки для автоматизованих тестів**, переносного набору conformance та вимірювання покриття.
 
 ## Обрані завдання
 
-| ID | Бали | Реалізація |
+| ID | Реалізація |
 |---|---:|---|
-| CORE-01 | 0,5 | JSON-граматика, лексика, позитивні/негативні тести |
-| CORE-02 | 1,5 | Рекурсивний спуск, CST, власний AST, SourceSpan |
-| CORE-03 | 2 | Інтерпретатор і ліміт виконання |
-| CORE-04 | 1 | Події та trace, JSON і callback API |
-| CORE-05 | 1 | CLI та JSON Schema |
-| CORE-06 | 1 | Незалежний переносний набір тестів |
-| VIS-01 | 1,5 | CST: текст, JSON, DOT, SVG |
-| VIS-02 | 1 | AST та порівняння CST ↔ AST у HTML |
-| REL-01 | 0,5 | CI для PR: статичний аналіз, компіляція, тести, пакет |
-| REL-02 | 0,5 | SemVer, CHANGELOG, Git tag, release workflow |
-| **Разом** | **10,5** | **Максимальна оцінка 10** |
+| CORE-01 | JSON-граматика, лексика, позитивні/негативні тести |
+| CORE-02 | Рекурсивний спуск, CST, власний AST, SourceSpan |
+| CORE-03 | Інтерпретатор і ліміт виконання |
+| CORE-04 | Події та trace, JSON і callback API |
+| CORE-05 | CLI та JSON Schema |
+| CORE-06 | Незалежний переносний набір тестів |
+| VIS-01 | CST: текст, JSON, DOT, SVG |
+| VIS-02 | AST та порівняння CST ↔ AST у HTML |
+| REL-01 | CI для PR: статичний аналіз, компіляція, тести, пакет |
+| REL-02 | SemVer, CHANGELOG, Git tag, release workflow |
 
 Віддалені CI і Release потрібно активувати публікацією у власному GitHub-репозиторії. Див. [інструкцію](docs/publish.md) та [перевірку критеріїв](docs/verification.md). До публікації badge містить шаблон OWNER/REPO.
 
