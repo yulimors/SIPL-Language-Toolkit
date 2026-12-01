@@ -1,0 +1,23 @@
+-- Install configuration: "Release"
+-- Installing: /tmp/sipl-clean-install/bin/sipl
+-- Installing: /tmp/sipl-clean-install/lib/libsipl_core.a
+-- Installing: /tmp/sipl-clean-install/include
+-- Installing: /tmp/sipl-clean-install/include/sipl
+-- Installing: /tmp/sipl-clean-install/include/sipl/sipl.hpp
+-- Installing: /tmp/sipl-clean-install/share/sipl/grammar
+-- Installing: /tmp/sipl-clean-install/share/sipl/grammar/sipl.json
+-- Installing: /tmp/sipl-clean-install/share/sipl/examples
+-- Installing: /tmp/sipl-clean-install/share/sipl/examples/gcd.sipl
+-- Installing: /tmp/sipl-clean-install/share/sipl/examples/maximum.sipl
+-- Installing: /tmp/sipl-clean-install/share/sipl/examples/factorial.sipl
+-- Installing: /tmp/sipl-clean-install/share/sipl/examples/state-power.json
+-- Installing: /tmp/sipl-clean-install/share/sipl/examples/power.sipl
+-- Installing: /tmp/sipl-clean-install/share/sipl/docs
+-- Installing: /tmp/sipl-clean-install/share/sipl/docs/defense.md
+-- Installing: /tmp/sipl-clean-install/share/sipl/docs/cli.schema.json
+-- Installing: /tmp/sipl-clean-install/share/sipl/docs/verification.md
+-- Installing: /tmp/sipl-clean-install/share/sipl/docs/release-notes.md
+-- Installing: /tmp/sipl-clean-install/share/sipl/docs/publish.md
+-- Installing: /tmp/sipl-clean-install/share/sipl/README.md
+-- Installing: /tmp/sipl-clean-install/share/sipl/CHANGELOG.md
+{"schema_version":"1.0","command":"run","status":"ok","result":{"state":{"R":25,"X":5,"Y":0},"steps":14,"events":[]},"diagnostics":[]}

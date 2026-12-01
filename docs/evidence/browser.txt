@@ -1,0 +1,2 @@
+Saved /tmp/tmplnvqrgio/compare.html
+Chromium (generated HTML loaded as content): 2 SVGs; Unicode and CRLF preserved; both trees click and keyboard Enter select exact range; no page errors. PASS

@@ -1,0 +1,14 @@
+{
+  "version": "1.0.0", "start": "Prog",
+  "lexical": {"identifier": "[A-Za-z][A-Za-z0-9_]*", "unsigned_integer": "[0-9]+", "whitespace": "\\s+", "keywords": ["begin", "end", "if", "then", "else", "while", "do", "skip"], "symbols": [":=", ";", "+", "-", "−", "–", "*", "=", ">", "∨", "¬", "(", ")"]},
+  "precedence_high_to_low": [["*"], ["+", "-"], ["=", ">"], ["¬"], ["∨"], [":="], ["while"], ["if"], [";"]],
+  "associativity": "left for binary operators; comparison is not chainable",
+  "rules": {
+    "P1": ["Prog", ["begin", "Stm", "end"]],
+    "S1": ["Stm", ["Var", ":=", "Aexp"]], "S2": ["Stm", ["Stm", ";", "Stm"]],
+    "S3": ["Stm", ["if", "Bexp", "then", "Stm", "else", "Stm"]], "S4": ["Stm", ["while", "Bexp", "do", "Stm"]], "S5": ["Stm", ["begin", "Stm", "end"]], "S6": ["Stm", ["skip"]],
+    "A1": ["Aexp", ["Num"]], "A2": ["Aexp", ["Var"]], "A3": ["Aexp", ["Aexp", "+", "Aexp"]], "A4": ["Aexp", ["Aexp", "-", "Aexp"]], "A5": ["Aexp", ["Aexp", "*", "Aexp"]], "A6": ["Aexp", ["(", "Aexp", ")"]],
+    "B1": ["Bexp", ["Aexp", "=", "Aexp"]], "B2": ["Bexp", ["Aexp", ">", "Aexp"]], "B3": ["Bexp", ["Bexp", "∨", "Bexp"]], "B4": ["Bexp", ["¬", "Bexp"]], "B5": ["Bexp", ["(", "Bexp", ")"]],
+    "NV": ["Var", ["IDENT"]], "NN": ["Num", ["INTEGER"]]
+  }
+}

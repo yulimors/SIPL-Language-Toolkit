@@ -1,0 +1,5 @@
+parser.cpp: 262/273 lines = 95.97%
+runtime.cpp: 119/123 lines = 96.75%
+json.cpp: 219/223 lines = 98.21%
+visualization.cpp: 106/123 lines = 86.18%
+Core: 706/742 executable lines = 95.15%

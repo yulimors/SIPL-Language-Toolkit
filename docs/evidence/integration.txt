@@ -1,0 +1,14 @@
+test_cli_usage (__main__.Tests.test_cli_usage) ... ok
+test_errors (__main__.Tests.test_errors) ... ok
+test_invalid_states (__main__.Tests.test_invalid_states) ... ok
+test_negative (__main__.Tests.test_negative) ... ok
+test_positions (__main__.Tests.test_positions) ... ok
+test_positive (__main__.Tests.test_positive) ... ok
+test_runtime (__main__.Tests.test_runtime) ... ok
+test_trace (__main__.Tests.test_trace) ... ok
+test_visualization (__main__.Tests.test_visualization) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.766s
+
+OK

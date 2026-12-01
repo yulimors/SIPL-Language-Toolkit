@@ -1,0 +1,1071 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:sipl:cli:1.0",
+  "title": "SIPL CLI envelope 1.0",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "command": {
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "ok",
+        "syntax_error",
+        "undefined",
+        "limit",
+        "input_error"
+      ]
+    },
+    "result": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "$ref": "#/$defs/execution"
+        },
+        {
+          "$ref": "#/$defs/parsed"
+        },
+        {
+          "$ref": "#/$defs/checked"
+        },
+        {
+          "$ref": "#/$defs/visualization"
+        }
+      ]
+    },
+    "diagnostics": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/diagnostic"
+      }
+    }
+  },
+  "required": [
+    "schema_version",
+    "command",
+    "status",
+    "result",
+    "diagnostics"
+  ],
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "command": {
+            "const": "parse"
+          },
+          "status": {
+            "const": "ok"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "result": {
+            "$ref": "#/$defs/parsed"
+          },
+          "diagnostics": {
+            "maxItems": 0
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "command": {
+            "const": "check"
+          },
+          "status": {
+            "const": "ok"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "result": {
+            "$ref": "#/$defs/checked"
+          },
+          "diagnostics": {
+            "maxItems": 0
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "command": {
+            "const": "run"
+          },
+          "status": {
+            "const": "ok"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "result": {
+            "$ref": "#/$defs/execution"
+          },
+          "diagnostics": {
+            "maxItems": 0
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "command": {
+            "const": "trace"
+          },
+          "status": {
+            "const": "ok"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "result": {
+            "$ref": "#/$defs/execution"
+          },
+          "diagnostics": {
+            "maxItems": 0
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "command": {
+            "const": "visualize"
+          },
+          "status": {
+            "const": "ok"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "result": {
+            "$ref": "#/$defs/visualization"
+          },
+          "diagnostics": {
+            "maxItems": 0
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "enum": [
+              "syntax_error",
+              "input_error"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "result": {
+            "type": "null"
+          },
+          "diagnostics": {
+            "minItems": 1
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "span": {
+      "type": "object",
+      "properties": {
+        "start": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "end": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "line": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "column": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "end_line": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "end_column": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "start",
+        "end",
+        "line",
+        "column",
+        "end_line",
+        "end_column"
+      ],
+      "additionalProperties": false
+    },
+    "state": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "integer"
+      }
+    },
+    "diagnostic": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "string"
+        },
+        "message": {
+          "type": "string"
+        },
+        "span": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/span"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "code",
+        "message",
+        "span"
+      ],
+      "additionalProperties": false
+    },
+    "token": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "Token"
+        },
+        "kind": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        },
+        "span": {
+          "$ref": "#/$defs/span"
+        }
+      },
+      "required": [
+        "type",
+        "kind",
+        "text",
+        "span"
+      ],
+      "additionalProperties": false
+    },
+    "parse_node": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "ParseNode"
+        },
+        "category": {
+          "enum": [
+            "Prog",
+            "Stm",
+            "Aexp",
+            "Bexp",
+            "Num",
+            "Var"
+          ]
+        },
+        "rule": {
+          "enum": [
+            "P1",
+            "S1",
+            "S2",
+            "S3",
+            "S4",
+            "S5",
+            "S6",
+            "A1",
+            "A2",
+            "A3",
+            "A4",
+            "A5",
+            "A6",
+            "B1",
+            "B2",
+            "B3",
+            "B4",
+            "B5",
+            "NV",
+            "NN"
+          ]
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "oneOf": [
+              {
+                "$ref": "#/$defs/parse_node"
+              },
+              {
+                "$ref": "#/$defs/token"
+              }
+            ]
+          }
+        },
+        "span": {
+          "$ref": "#/$defs/span"
+        }
+      },
+      "required": [
+        "type",
+        "category",
+        "rule",
+        "children",
+        "span"
+      ],
+      "additionalProperties": false
+    },
+    "Number": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "Number"
+        },
+        "span": {
+          "$ref": "#/$defs/span"
+        },
+        "value": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "type",
+        "span",
+        "value"
+      ],
+      "additionalProperties": false
+    },
+    "Variable": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "Variable"
+        },
+        "span": {
+          "$ref": "#/$defs/span"
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "span",
+        "name"
+      ],
+      "additionalProperties": false
+    },
+    "Arithmetic": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "Arithmetic"
+        },
+        "span": {
+          "$ref": "#/$defs/span"
+        },
+        "op": {
+          "enum": [
+            "+",
+            "-",
+            "*"
+          ]
+        },
+        "left": {
+          "$ref": "#/$defs/expr"
+        },
+        "right": {
+          "$ref": "#/$defs/expr"
+        }
+      },
+      "required": [
+        "type",
+        "span",
+        "op",
+        "left",
+        "right"
+      ],
+      "additionalProperties": false
+    },
+    "Compare": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "Compare"
+        },
+        "span": {
+          "$ref": "#/$defs/span"
+        },
+        "op": {
+          "enum": [
+            "=",
+            ">"
+          ]
+        },
+        "left": {
+          "$ref": "#/$defs/expr"
+        },
+        "right": {
+          "$ref": "#/$defs/expr"
+        }
+      },
+      "required": [
+        "type",
+        "span",
+        "op",
+        "left",
+        "right"
+      ],
+      "additionalProperties": false
+    },
+    "Or": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "Or"
+        },
+        "span": {
+          "$ref": "#/$defs/span"
+        },
+        "left": {
+          "$ref": "#/$defs/condition"
+        },
+        "right": {
+          "$ref": "#/$defs/condition"
+        }
+      },
+      "required": [
+        "type",
+        "span",
+        "left",
+        "right"
+      ],
+      "additionalProperties": false
+    },
+    "Not": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "Not"
+        },
+        "span": {
+          "$ref": "#/$defs/span"
+        },
+        "operand": {
+          "$ref": "#/$defs/condition"
+        }
+      },
+      "required": [
+        "type",
+        "span",
+        "operand"
+      ],
+      "additionalProperties": false
+    },
+    "Assign": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "Assign"
+        },
+        "span": {
+          "$ref": "#/$defs/span"
+        },
+        "target": {
+          "$ref": "#/$defs/Variable"
+        },
+        "value": {
+          "$ref": "#/$defs/expr"
+        }
+      },
+      "required": [
+        "type",
+        "span",
+        "target",
+        "value"
+      ],
+      "additionalProperties": false
+    },
+    "Sequence": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "Sequence"
+        },
+        "span": {
+          "$ref": "#/$defs/span"
+        },
+        "left": {
+          "$ref": "#/$defs/stmt"
+        },
+        "right": {
+          "$ref": "#/$defs/stmt"
+        }
+      },
+      "required": [
+        "type",
+        "span",
+        "left",
+        "right"
+      ],
+      "additionalProperties": false
+    },
+    "If": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "If"
+        },
+        "span": {
+          "$ref": "#/$defs/span"
+        },
+        "condition": {
+          "$ref": "#/$defs/condition"
+        },
+        "then_branch": {
+          "$ref": "#/$defs/stmt"
+        },
+        "else_branch": {
+          "$ref": "#/$defs/stmt"
+        }
+      },
+      "required": [
+        "type",
+        "span",
+        "condition",
+        "then_branch",
+        "else_branch"
+      ],
+      "additionalProperties": false
+    },
+    "While": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "While"
+        },
+        "span": {
+          "$ref": "#/$defs/span"
+        },
+        "condition": {
+          "$ref": "#/$defs/condition"
+        },
+        "body": {
+          "$ref": "#/$defs/stmt"
+        }
+      },
+      "required": [
+        "type",
+        "span",
+        "condition",
+        "body"
+      ],
+      "additionalProperties": false
+    },
+    "Block": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "Block"
+        },
+        "span": {
+          "$ref": "#/$defs/span"
+        },
+        "body": {
+          "$ref": "#/$defs/stmt"
+        }
+      },
+      "required": [
+        "type",
+        "span",
+        "body"
+      ],
+      "additionalProperties": false
+    },
+    "Skip": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "Skip"
+        },
+        "span": {
+          "$ref": "#/$defs/span"
+        }
+      },
+      "required": [
+        "type",
+        "span"
+      ],
+      "additionalProperties": false
+    },
+    "Program": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "Program"
+        },
+        "span": {
+          "$ref": "#/$defs/span"
+        },
+        "body": {
+          "$ref": "#/$defs/stmt"
+        }
+      },
+      "required": [
+        "type",
+        "span",
+        "body"
+      ],
+      "additionalProperties": false
+    },
+    "expr": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/Number"
+        },
+        {
+          "$ref": "#/$defs/Variable"
+        },
+        {
+          "$ref": "#/$defs/Arithmetic"
+        }
+      ]
+    },
+    "condition": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/Compare"
+        },
+        {
+          "$ref": "#/$defs/Or"
+        },
+        {
+          "$ref": "#/$defs/Not"
+        }
+      ]
+    },
+    "stmt": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/Assign"
+        },
+        {
+          "$ref": "#/$defs/Sequence"
+        },
+        {
+          "$ref": "#/$defs/If"
+        },
+        {
+          "$ref": "#/$defs/While"
+        },
+        {
+          "$ref": "#/$defs/Block"
+        },
+        {
+          "$ref": "#/$defs/Skip"
+        }
+      ]
+    },
+    "event": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "Started"
+            },
+            "id": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "step": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "span": {
+              "$ref": "#/$defs/span"
+            },
+            "state": {
+              "$ref": "#/$defs/state"
+            }
+          },
+          "required": [
+            "kind",
+            "id",
+            "step",
+            "span",
+            "state"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "BeforeStatement"
+            },
+            "id": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "step": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "span": {
+              "$ref": "#/$defs/span"
+            },
+            "state": {
+              "$ref": "#/$defs/state"
+            },
+            "statement": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "id",
+            "step",
+            "span",
+            "state",
+            "statement"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "AfterStatement"
+            },
+            "id": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "step": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "span": {
+              "$ref": "#/$defs/span"
+            },
+            "state": {
+              "$ref": "#/$defs/state"
+            },
+            "statement": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "id",
+            "step",
+            "span",
+            "state",
+            "statement"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "VariableChanged"
+            },
+            "id": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "step": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "span": {
+              "$ref": "#/$defs/span"
+            },
+            "state": {
+              "$ref": "#/$defs/state"
+            },
+            "variable": {
+              "type": "string"
+            },
+            "old": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "new": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "kind",
+            "id",
+            "step",
+            "span",
+            "state",
+            "variable",
+            "old",
+            "new"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "ConditionEvaluated"
+            },
+            "id": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "step": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "span": {
+              "$ref": "#/$defs/span"
+            },
+            "state": {
+              "$ref": "#/$defs/state"
+            },
+            "value": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "kind",
+            "id",
+            "step",
+            "span",
+            "state",
+            "value"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "Finished"
+            },
+            "id": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "step": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "span": {
+              "$ref": "#/$defs/span"
+            },
+            "state": {
+              "$ref": "#/$defs/state"
+            },
+            "status": {
+              "enum": [
+                "ok",
+                "undefined",
+                "limit"
+              ]
+            },
+            "diagnostic": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/diagnostic"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "id",
+            "step",
+            "span",
+            "state",
+            "status",
+            "diagnostic"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "execution": {
+      "type": "object",
+      "properties": {
+        "state": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/state"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "steps": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "events": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/event"
+          }
+        }
+      },
+      "required": [
+        "state",
+        "steps",
+        "events"
+      ],
+      "additionalProperties": false
+    },
+    "parsed": {
+      "type": "object",
+      "properties": {
+        "ast": {
+          "$ref": "#/$defs/Program"
+        },
+        "parse_tree": {
+          "$ref": "#/$defs/parse_node"
+        }
+      },
+      "required": [
+        "ast",
+        "parse_tree"
+      ],
+      "additionalProperties": false
+    },
+    "checked": {
+      "type": "object",
+      "properties": {
+        "valid": {
+          "const": true
+        }
+      },
+      "required": [
+        "valid"
+      ],
+      "additionalProperties": false
+    },
+    "visualization": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "tree": {
+              "enum": [
+                "parse",
+                "ast",
+                "compare"
+              ]
+            },
+            "format": {
+              "enum": [
+                "text",
+                "json",
+                "dot",
+                "svg",
+                "html"
+              ]
+            },
+            "path": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "tree",
+            "format",
+            "path"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "tree": {
+              "enum": [
+                "parse",
+                "ast",
+                "compare"
+              ]
+            },
+            "format": {
+              "enum": [
+                "text",
+                "json",
+                "dot",
+                "svg",
+                "html"
+              ]
+            },
+            "content": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "$ref": "#/$defs/parse_node"
+                },
+                {
+                  "$ref": "#/$defs/Program"
+                }
+              ]
+            }
+          },
+          "required": [
+            "tree",
+            "format",
+            "content"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    }
+  }
+}

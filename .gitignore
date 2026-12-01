@@ -1,0 +1,17 @@
+/build/
+/out/
+/.vs/
+/vcpkg_installed/
+/CMakeUserPresets.json
+__pycache__/
+*.pyc
+*.gcda
+*.gcno
+*.gcov
+*.gcov.json.gz
+/release/
+
+/CMakePresets.json
+/comparison.html
+/tree.svg
+/ast.svg

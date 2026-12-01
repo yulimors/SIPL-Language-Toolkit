@@ -1,0 +1,9 @@
+[ 28%] Building CXX object CMakeFiles/sipl_core.dir/src/parser.cpp.o
+[ 28%] Building CXX object CMakeFiles/sipl_core.dir/src/runtime.cpp.o
+[ 57%] Building CXX object CMakeFiles/sipl_core.dir/src/visualization.cpp.o
+[ 57%] Building CXX object CMakeFiles/sipl_core.dir/src/json.cpp.o
+[ 71%] Linking CXX static library libsipl_core.a
+[ 71%] Built target sipl_core
+[ 85%] Building CXX object CMakeFiles/sipl.dir/src/main.cpp.o
+[100%] Linking CXX executable sipl
+[100%] Built target sipl

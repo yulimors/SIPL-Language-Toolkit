@@ -1,0 +1,15 @@
+begin R := 0; while N > 0 do begin R := R + N; N := N - 1 end end 
+Initial: {'N': 6} 
+Actual: {'N': 0, 'R': 21} 
+PASS
+
+begin A := 7; B := 3; if ¬A = B then R := (A - B) * (A + B) else skip end 
+Initial: {} 
+Actual: {'A': 7, 'B': 3, 'R': 40} 
+PASS
+
+begin F := 1; while K > 0 do begin F := F * K; K := K - 1 end end 
+Initial: {'K': 7} 
+Actual: {'F': 5040, 'K': 0} 
+PASS
+

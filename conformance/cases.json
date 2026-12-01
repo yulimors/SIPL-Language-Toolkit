@@ -1,0 +1,749 @@
+{
+  "schema_version": "1.0",
+  "cases": [
+    {
+      "id": "skip",
+      "input": {
+        "source": "begin skip end",
+        "state": {
+          "X": 3
+        },
+        "max_steps": 10000
+      },
+      "expected": {
+        "status": "ok",
+        "ast": {
+          "type": "Program",
+          "body": {
+            "type": "Skip"
+          }
+        },
+        "state": {
+          "X": 3
+        },
+        "error": null
+      }
+    },
+    {
+      "id": "precedence",
+      "input": {
+        "source": "begin R := 2 + 3 * 4 end",
+        "state": {},
+        "max_steps": 10000
+      },
+      "expected": {
+        "status": "ok",
+        "ast": {
+          "type": "Program",
+          "body": {
+            "type": "Assign",
+            "target": {
+              "type": "Variable",
+              "name": "R"
+            },
+            "value": {
+              "type": "Arithmetic",
+              "op": "+",
+              "left": {
+                "type": "Number",
+                "value": 2
+              },
+              "right": {
+                "type": "Arithmetic",
+                "op": "*",
+                "left": {
+                  "type": "Number",
+                  "value": 3
+                },
+                "right": {
+                  "type": "Number",
+                  "value": 4
+                }
+              }
+            }
+          }
+        },
+        "state": {
+          "R": 14
+        },
+        "error": null
+      }
+    },
+    {
+      "id": "left-assoc",
+      "input": {
+        "source": "begin R := 9 - 3 - 2 end",
+        "state": {},
+        "max_steps": 10000
+      },
+      "expected": {
+        "status": "ok",
+        "ast": {
+          "type": "Program",
+          "body": {
+            "type": "Assign",
+            "target": {
+              "type": "Variable",
+              "name": "R"
+            },
+            "value": {
+              "type": "Arithmetic",
+              "op": "-",
+              "left": {
+                "type": "Arithmetic",
+                "op": "-",
+                "left": {
+                  "type": "Number",
+                  "value": 9
+                },
+                "right": {
+                  "type": "Number",
+                  "value": 3
+                }
+              },
+              "right": {
+                "type": "Number",
+                "value": 2
+              }
+            }
+          }
+        },
+        "state": {
+          "R": 4
+        },
+        "error": null
+      }
+    },
+    {
+      "id": "negative",
+      "input": {
+        "source": "begin R := -2 * (3 + 4) end",
+        "state": {},
+        "max_steps": 10000
+      },
+      "expected": {
+        "status": "ok",
+        "ast": {
+          "type": "Program",
+          "body": {
+            "type": "Assign",
+            "target": {
+              "type": "Variable",
+              "name": "R"
+            },
+            "value": {
+              "type": "Arithmetic",
+              "op": "*",
+              "left": {
+                "type": "Number",
+                "value": -2
+              },
+              "right": {
+                "type": "Arithmetic",
+                "op": "+",
+                "left": {
+                  "type": "Number",
+                  "value": 3
+                },
+                "right": {
+                  "type": "Number",
+                  "value": 4
+                }
+              }
+            }
+          }
+        },
+        "state": {
+          "R": -14
+        },
+        "error": null
+      }
+    },
+    {
+      "id": "if-true",
+      "input": {
+        "source": "begin if X > 0 then R := X else R := 0 end",
+        "state": {
+          "X": 4
+        },
+        "max_steps": 10000
+      },
+      "expected": {
+        "status": "ok",
+        "ast": {
+          "type": "Program",
+          "body": {
+            "type": "If",
+            "condition": {
+              "type": "Compare",
+              "op": ">",
+              "left": {
+                "type": "Variable",
+                "name": "X"
+              },
+              "right": {
+                "type": "Number",
+                "value": 0
+              }
+            },
+            "then_branch": {
+              "type": "Assign",
+              "target": {
+                "type": "Variable",
+                "name": "R"
+              },
+              "value": {
+                "type": "Variable",
+                "name": "X"
+              }
+            },
+            "else_branch": {
+              "type": "Assign",
+              "target": {
+                "type": "Variable",
+                "name": "R"
+              },
+              "value": {
+                "type": "Number",
+                "value": 0
+              }
+            }
+          }
+        },
+        "state": {
+          "X": 4,
+          "R": 4
+        },
+        "error": null
+      }
+    },
+    {
+      "id": "if-false",
+      "input": {
+        "source": "begin if X > 0 then R := X else R := 0 end",
+        "state": {
+          "X": -2
+        },
+        "max_steps": 10000
+      },
+      "expected": {
+        "status": "ok",
+        "ast": {
+          "type": "Program",
+          "body": {
+            "type": "If",
+            "condition": {
+              "type": "Compare",
+              "op": ">",
+              "left": {
+                "type": "Variable",
+                "name": "X"
+              },
+              "right": {
+                "type": "Number",
+                "value": 0
+              }
+            },
+            "then_branch": {
+              "type": "Assign",
+              "target": {
+                "type": "Variable",
+                "name": "R"
+              },
+              "value": {
+                "type": "Variable",
+                "name": "X"
+              }
+            },
+            "else_branch": {
+              "type": "Assign",
+              "target": {
+                "type": "Variable",
+                "name": "R"
+              },
+              "value": {
+                "type": "Number",
+                "value": 0
+              }
+            }
+          }
+        },
+        "state": {
+          "X": -2,
+          "R": 0
+        },
+        "error": null
+      }
+    },
+    {
+      "id": "sequence",
+      "input": {
+        "source": "begin X := 1; X := X + 2; skip end",
+        "state": {},
+        "max_steps": 10000
+      },
+      "expected": {
+        "status": "ok",
+        "ast": {
+          "type": "Program",
+          "body": {
+            "type": "Sequence",
+            "left": {
+              "type": "Sequence",
+              "left": {
+                "type": "Assign",
+                "target": {
+                  "type": "Variable",
+                  "name": "X"
+                },
+                "value": {
+                  "type": "Number",
+                  "value": 1
+                }
+              },
+              "right": {
+                "type": "Assign",
+                "target": {
+                  "type": "Variable",
+                  "name": "X"
+                },
+                "value": {
+                  "type": "Arithmetic",
+                  "op": "+",
+                  "left": {
+                    "type": "Variable",
+                    "name": "X"
+                  },
+                  "right": {
+                    "type": "Number",
+                    "value": 2
+                  }
+                }
+              }
+            },
+            "right": {
+              "type": "Skip"
+            }
+          }
+        },
+        "state": {
+          "X": 3
+        },
+        "error": null
+      }
+    },
+    {
+      "id": "while",
+      "input": {
+        "source": "begin while N > 0 do N := N - 1 end",
+        "state": {
+          "N": 3
+        },
+        "max_steps": 10000
+      },
+      "expected": {
+        "status": "ok",
+        "ast": {
+          "type": "Program",
+          "body": {
+            "type": "While",
+            "condition": {
+              "type": "Compare",
+              "op": ">",
+              "left": {
+                "type": "Variable",
+                "name": "N"
+              },
+              "right": {
+                "type": "Number",
+                "value": 0
+              }
+            },
+            "body": {
+              "type": "Assign",
+              "target": {
+                "type": "Variable",
+                "name": "N"
+              },
+              "value": {
+                "type": "Arithmetic",
+                "op": "-",
+                "left": {
+                  "type": "Variable",
+                  "name": "N"
+                },
+                "right": {
+                  "type": "Number",
+                  "value": 1
+                }
+              }
+            }
+          }
+        },
+        "state": {
+          "N": 0
+        },
+        "error": null
+      }
+    },
+    {
+      "id": "while-zero",
+      "input": {
+        "source": "begin while N > 0 do N := N - 1 end",
+        "state": {
+          "N": 0
+        },
+        "max_steps": 10000
+      },
+      "expected": {
+        "status": "ok",
+        "ast": {
+          "type": "Program",
+          "body": {
+            "type": "While",
+            "condition": {
+              "type": "Compare",
+              "op": ">",
+              "left": {
+                "type": "Variable",
+                "name": "N"
+              },
+              "right": {
+                "type": "Number",
+                "value": 0
+              }
+            },
+            "body": {
+              "type": "Assign",
+              "target": {
+                "type": "Variable",
+                "name": "N"
+              },
+              "value": {
+                "type": "Arithmetic",
+                "op": "-",
+                "left": {
+                  "type": "Variable",
+                  "name": "N"
+                },
+                "right": {
+                  "type": "Number",
+                  "value": 1
+                }
+              }
+            }
+          }
+        },
+        "state": {
+          "N": 0
+        },
+        "error": null
+      }
+    },
+    {
+      "id": "boolean",
+      "input": {
+        "source": "begin if ¬X = 0 ∨ Y > 0 then skip else R := 1 end",
+        "state": {
+          "X": 0,
+          "Y": -2
+        },
+        "max_steps": 10000
+      },
+      "expected": {
+        "status": "ok",
+        "ast": {
+          "type": "Program",
+          "body": {
+            "type": "If",
+            "condition": {
+              "type": "Or",
+              "left": {
+                "type": "Not",
+                "operand": {
+                  "type": "Compare",
+                  "op": "=",
+                  "left": {
+                    "type": "Variable",
+                    "name": "X"
+                  },
+                  "right": {
+                    "type": "Number",
+                    "value": 0
+                  }
+                }
+              },
+              "right": {
+                "type": "Compare",
+                "op": ">",
+                "left": {
+                  "type": "Variable",
+                  "name": "Y"
+                },
+                "right": {
+                  "type": "Number",
+                  "value": 0
+                }
+              }
+            },
+            "then_branch": {
+              "type": "Skip"
+            },
+            "else_branch": {
+              "type": "Assign",
+              "target": {
+                "type": "Variable",
+                "name": "R"
+              },
+              "value": {
+                "type": "Number",
+                "value": 1
+              }
+            }
+          }
+        },
+        "state": {
+          "X": 0,
+          "Y": -2,
+          "R": 1
+        },
+        "error": null
+      }
+    },
+    {
+      "id": "block",
+      "input": {
+        "source": "begin begin R := 1; skip end end",
+        "state": {},
+        "max_steps": 10000
+      },
+      "expected": {
+        "status": "ok",
+        "ast": {
+          "type": "Program",
+          "body": {
+            "type": "Block",
+            "body": {
+              "type": "Sequence",
+              "left": {
+                "type": "Assign",
+                "target": {
+                  "type": "Variable",
+                  "name": "R"
+                },
+                "value": {
+                  "type": "Number",
+                  "value": 1
+                }
+              },
+              "right": {
+                "type": "Skip"
+              }
+            }
+          }
+        },
+        "state": {
+          "R": 1
+        },
+        "error": null
+      }
+    },
+    {
+      "id": "undefined",
+      "input": {
+        "source": "begin X := Y end",
+        "state": {},
+        "max_steps": 10000
+      },
+      "expected": {
+        "status": "undefined",
+        "ast": {
+          "type": "Program",
+          "body": {
+            "type": "Assign",
+            "target": {
+              "type": "Variable",
+              "name": "X"
+            },
+            "value": {
+              "type": "Variable",
+              "name": "Y"
+            }
+          }
+        },
+        "state": null,
+        "error": "UNDEFINED_VARIABLE"
+      }
+    },
+    {
+      "id": "strict-or",
+      "input": {
+        "source": "begin if 1 = 1 ∨ Z = 0 then skip else skip end",
+        "state": {},
+        "max_steps": 10000
+      },
+      "expected": {
+        "status": "undefined",
+        "ast": {
+          "type": "Program",
+          "body": {
+            "type": "If",
+            "condition": {
+              "type": "Or",
+              "left": {
+                "type": "Compare",
+                "op": "=",
+                "left": {
+                  "type": "Number",
+                  "value": 1
+                },
+                "right": {
+                  "type": "Number",
+                  "value": 1
+                }
+              },
+              "right": {
+                "type": "Compare",
+                "op": "=",
+                "left": {
+                  "type": "Variable",
+                  "name": "Z"
+                },
+                "right": {
+                  "type": "Number",
+                  "value": 0
+                }
+              }
+            },
+            "then_branch": {
+              "type": "Skip"
+            },
+            "else_branch": {
+              "type": "Skip"
+            }
+          }
+        },
+        "state": null,
+        "error": "UNDEFINED_VARIABLE"
+      }
+    },
+    {
+      "id": "limit",
+      "input": {
+        "source": "begin while 1 = 1 do skip end",
+        "state": {},
+        "max_steps": 8
+      },
+      "expected": {
+        "status": "limit",
+        "ast": {
+          "type": "Program",
+          "body": {
+            "type": "While",
+            "condition": {
+              "type": "Compare",
+              "op": "=",
+              "left": {
+                "type": "Number",
+                "value": 1
+              },
+              "right": {
+                "type": "Number",
+                "value": 1
+              }
+            },
+            "body": {
+              "type": "Skip"
+            }
+          }
+        },
+        "state": null,
+        "error": "STEP_LIMIT"
+      }
+    },
+    {
+      "id": "missing-end",
+      "input": {
+        "source": "begin skip",
+        "state": {},
+        "max_steps": 10000
+      },
+      "expected": {
+        "status": "syntax_error",
+        "ast": null,
+        "state": null,
+        "error": "SYNTAX"
+      }
+    },
+    {
+      "id": "no-outer",
+      "input": {
+        "source": "skip",
+        "state": {},
+        "max_steps": 10000
+      },
+      "expected": {
+        "status": "syntax_error",
+        "ast": null,
+        "state": null,
+        "error": "SYNTAX"
+      }
+    },
+    {
+      "id": "empty",
+      "input": {
+        "source": "begin end",
+        "state": {},
+        "max_steps": 10000
+      },
+      "expected": {
+        "status": "syntax_error",
+        "ast": null,
+        "state": null,
+        "error": "SYNTAX"
+      }
+    },
+    {
+      "id": "semicolon",
+      "input": {
+        "source": "begin skip; end",
+        "state": {},
+        "max_steps": 10000
+      },
+      "expected": {
+        "status": "syntax_error",
+        "ast": null,
+        "state": null,
+        "error": "SYNTAX"
+      }
+    },
+    {
+      "id": "missing-else",
+      "input": {
+        "source": "begin if 1 = 1 then skip end",
+        "state": {},
+        "max_steps": 10000
+      },
+      "expected": {
+        "status": "syntax_error",
+        "ast": null,
+        "state": null,
+        "error": "SYNTAX"
+      }
+    },
+    {
+      "id": "invalid-symbol",
+      "input": {
+        "source": "begin X := 2 / 1 end",
+        "state": {},
+        "max_steps": 10000
+      },
+      "expected": {
+        "status": "syntax_error",
+        "ast": null,
+        "state": null,
+        "error": "LEXICAL"
+      }
+    }
+  ]
+}
